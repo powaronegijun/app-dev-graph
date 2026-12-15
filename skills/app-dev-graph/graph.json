@@ -1,0 +1,135 @@
+{
+  "name": "app-dev-graph",
+  "version": "1.0.0",
+  "description": "App development procedure as a graph. Edit nodes and edges to match your own way of working.",
+  "start": "check_existing",
+  "end": "record",
+  "nodes": [
+    {
+      "id": "check_existing",
+      "title": "Check what already exists",
+      "kind": "step",
+      "do": "Search your skills, apps, experiments and idea notes by name and purpose. If something similar exists, propose changing it instead of building new.",
+      "done_when": "You can state in one line why a new build is needed, or you decided to extend an existing one.",
+      "uses": null
+    },
+    {
+      "id": "choose_type",
+      "title": "Choose the kind of thing to build",
+      "kind": "step",
+      "do": "Decide: skill (repeatable procedure), agent (role with judgment), app (has screens, used by others), or experiment (just testing). If no screen is needed, prefer a skill. When unsure, pick the smaller one.",
+      "done_when": "One kind is chosen and written down."
+    },
+    {
+      "id": "frame_problem",
+      "title": "Write the problem in three lines",
+      "kind": "step",
+      "do": "Write one line each: why (whose problem), what done looks like (a public URL exists or it reached the person, not just 'it runs'), and the decision criteria. Do not fill gaps by guessing; ask.",
+      "done_when": "Three lines exist. Anything guessed is marked as a guess."
+    },
+    {
+      "id": "estimate_gate",
+      "title": "Cost check before big work",
+      "kind": "human",
+      "do": "If the work needs several parallel agents, many full-page screenshots, or the largest model, show the person an estimate with 2 or 3 options and a recommendation, then wait for approval. (Small work never reaches this node; it goes from frame_problem straight to setup.)",
+      "done_when": "The person approved or rejected the estimate."
+    },
+    {
+      "id": "setup",
+      "title": "Create the workspace",
+      "kind": "step",
+      "do": "Create the project folder with a kebab-case name, start version control on day one, add a .gitignore, and create a handoff note (NEXT.md or similar) with purpose, location and next steps.",
+      "done_when": "Folder, version control and handoff note exist.",
+      "uses": "git-github-workflow"
+    },
+    {
+      "id": "design",
+      "title": "Design with swappable parts",
+      "kind": "step",
+      "do": "Separate behavior (src) from content and settings (knowledge, config). List what will be swapped when the client or topic changes before writing code. Never write client-specific text inside src.",
+      "done_when": "Swap points are listed and the folder layout reflects them."
+    },
+    {
+      "id": "build",
+      "title": "Implement",
+      "kind": "step",
+      "do": "Build in small pieces. Write a failing test first where practical, then the code. Keep secrets on the server side and use existing auth rather than writing your own.",
+      "done_when": "The planned feature works locally."
+    },
+    {
+      "id": "self_check",
+      "title": "Verify it yourself",
+      "kind": "gate",
+      "do": "Run the tests, run the app, run any automatic checks (links, wording, numbers). Compare numbers and quotes against primary sources. Anything not verified is reported as unverified.",
+      "done_when": "All checks pass, or failures are listed."
+    },
+    {
+      "id": "review",
+      "title": "Four-viewpoint review",
+      "kind": "gate",
+      "do": "Review as: the user, the maker, a skeptic who disagrees on principle, and someone who must maintain it. Name three weaknesses of your own plan. Fix and repeat, at most three rounds.",
+      "done_when": "No serious weakness remains, or the third round ended."
+    },
+    {
+      "id": "security",
+      "title": "Pre-release security check",
+      "kind": "gate",
+      "do": "Check for exposed keys, missing access rules on the database, public forms without spam protection, and personal data in the repository. Fix safe items; report the rest.",
+      "done_when": "No exposed secret and no open access hole remains.",
+      "uses": "app-security-check"
+    },
+    {
+      "id": "publish_plan",
+      "title": "Decide when and where to publish",
+      "kind": "step",
+      "do": "Ask: when and where will this go public? Prepare everything so that the only remaining action is one button press or one paste by the person.",
+      "done_when": "Destination, date and the single remaining action are written down."
+    },
+    {
+      "id": "publish",
+      "title": "Publish (person does the last action)",
+      "kind": "human",
+      "do": "Hand over the single remaining action. Do not deploy, send, pay or delete on your own. Wait for the person to confirm it is done.",
+      "done_when": "The person confirms the release action was taken."
+    },
+    {
+      "id": "confirm_live",
+      "title": "Confirm it is live",
+      "kind": "gate",
+      "do": "Open the public URL (or confirm the recipient received it). Only then is the work called complete.",
+      "done_when": "A working public URL or confirmed delivery exists."
+    },
+    {
+      "id": "record",
+      "title": "Record and learn",
+      "kind": "end",
+      "do": "Update the handoff note. Write what worked as a reusable pattern. Archive anything no longer used instead of deleting it.",
+      "done_when": "Handoff note updated and patterns saved."
+    }
+  ],
+  "edges": [
+    { "from": "check_existing", "to": "choose_type", "when": "nothing similar exists, or decided to build new" },
+    { "from": "check_existing", "to": "record", "when": "an existing item already covers the need and no build is required" },
+    { "from": "choose_type", "to": "frame_problem", "when": "a kind is chosen" },
+    { "from": "frame_problem", "to": "estimate_gate", "when": "work is large" },
+    { "from": "frame_problem", "to": "setup", "when": "work is small" },
+    { "from": "estimate_gate", "to": "setup", "when": "approved" },
+    { "from": "estimate_gate", "to": "frame_problem", "when": "rejected; shrink the scope" },
+    { "from": "setup", "to": "design", "when": "workspace ready" },
+    { "from": "design", "to": "build", "when": "swap points listed" },
+    { "from": "build", "to": "self_check", "when": "feature implemented" },
+    { "from": "self_check", "to": "review", "when": "checks pass" },
+    { "from": "self_check", "to": "build", "when": "checks fail" },
+    { "from": "review", "to": "security", "when": "no serious weakness" },
+    { "from": "review", "to": "build", "when": "serious weakness found and rounds remain" },
+    { "from": "security", "to": "publish_plan", "when": "no exposed secret or access hole" },
+    { "from": "security", "to": "build", "when": "a hole needs a code change" },
+    { "from": "publish_plan", "to": "publish", "when": "single remaining action prepared" },
+    { "from": "publish_plan", "to": "record", "when": "decided not to publish now; park it" },
+    { "from": "publish", "to": "confirm_live", "when": "person confirmed the action" },
+    { "from": "confirm_live", "to": "record", "when": "live and working" },
+    { "from": "confirm_live", "to": "build", "when": "live but broken" }
+  ],
+  "require_human_before": ["confirm_live"],
+  "loop_limits": { "review": 3, "self_check": 5 }
+}

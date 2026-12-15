@@ -1,0 +1,7 @@
+{
+  "name": "app-dev-graph",
+  "owner": { "name": "TOMIFULL" },
+  "plugins": [
+    { "name": "app-dev-graph", "source": "./", "description": "Walk your app development procedure as a graph with human gates.", "version": "1.0.0" }
+  ]
+}

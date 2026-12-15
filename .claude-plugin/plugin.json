@@ -1,0 +1,9 @@
+{
+  "name": "app-dev-graph",
+  "version": "1.0.0",
+  "description": "Walk your app development procedure as a graph with conditional edges, loop-backs and human gates. Includes a validator and diagram export.",
+  "author": { "name": "TOMIFULL" },
+  "repository": "https://github.com/powaronegijun/app-dev-graph",
+  "license": "MIT",
+  "keywords": ["workflow", "graph", "app-development", "process"]
+}
